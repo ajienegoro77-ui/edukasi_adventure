@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Pengetahuan</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Latar belakang flat simpel */
+.flat-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.flat-band-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44%;
+  background: #1e293b;
+}
+
+.flat-circle {
+  position: absolute;
+  top: 8%;
+  right: 10%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #38bdf8;
+  opacity: 0.22;
+}
+
+.flat-shape {
+  position: absolute;
+  bottom: 10%;
+  left: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: 36px;
+  background: #10b981;
+  opacity: 0.14;
+  transform: rotate(18deg);
+}
+
+.flat-ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: #10b981;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.top {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.timer {
+  background: #f59e0b;
+  color: #0f172a;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.timer.low {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* Bocah sekolah flat */
+.kid-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 16px;
+}
+
+.kid-svg {
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+}
+
+.kid-idle .kid-body {
+  animation: bob 2.2s ease-in-out infinite;
+}
+
+.kid-happy .kid-body {
+  animation: jump 0.6s ease-in-out infinite;
+}
+
+.kid-sad .kid-body {
+  animation: shake 0.4s ease-in-out 2;
+}
+
+.center { text-align: center; }
+
+.badge {
+  display: inline-block;
+  background: #0f172a;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+h2 {
+  text-align: center;
+  color: #f8fafc;
+  margin: 0 0 10px 0;
+  font-size: 22px;
+}
+
+.intro-text {
+  text-align: center;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin: 0 0 18px 0;
+  font-size: 15px;
+}
+
+.story {
+  background: #0f172a;
+  border-left: 4px solid #38bdf8;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+button {
+  width: 100%;
+  text-align: left;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+button.start-btn {
+  text-align: center;
+  background: #10b981;
+  color: #06281e;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 14px;
+  border: none;
+}
+
+button.start-btn:hover {
+  background: #34d399;
+}
+
+.ok {
+  background: #064e3b;
+  border: 1px solid #10b981;
+  color: #d1fae5;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.bad {
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+  color: #fee2e2;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+ul {
+  background: #0f172a;
+  padding: 12px 16px 12px 28px;
+  border-radius: 10px;
+  line-height: 1.5;
+  margin: 0 0 14px 0;
+  color: #e2e8f0;
+}
+
+#errLog {
+  display: none;
+  background: #450a0a;
+  color: #fecaca;
+  border: 1px solid #f87171;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes jump {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+</style>
+</head>
+<body>
+<div class="flat-bg" aria-hidden="true">
+  <div class="flat-band-top"></div>
+  <div class="flat-circle"></div>
+  <div class="flat-shape"></div>
+  <div class="flat-ground"></div>
+</div>
+
+<div class="wrap">
+  <div class="top" id="topBar">
+    <span id="nyawaTxt">Nyawa: 3</span>
+    <span class="timer" id="waktuTxt" style="display:none;">Waktu: 20d</span>
+    <span id="skorTxt">Skor: 0</span>
+  </div>
+
+  <div class="kid-bar">
+    <div class="kid-idle" id="kidBox">
+      <svg class="kid-svg" viewBox="0 0 80 80">
+        <ellipse cx="40" cy="75" rx="18" ry="4" fill="rgba(0,0,0,0.25)"/>
+        <g class="kid-body">
+          <rect x="31" y="56" width="7" height="15" rx="3" fill="#64748b"/>
+          <rect x="42" y="56" width="7" height="15" rx="3" fill="#64748b"/>
+          <rect x="29" y="68" width="11" height="5" rx="2.5" fill="#0f172a"/>
+          <rect x="41" y="68" width="11" height="5" rx="2.5" fill="#0f172a"/>
+          <rect x="21" y="39" width="10" height="17" rx="4" fill="#38bdf8"/>
+          <rect x="29" y="39" width="22" height="19" rx="5" fill="#ffffff"/>
+          <polygon points="40,41 37,46 40,54 43,46" fill="#ef4444"/>
+          <circle cx="40" cy="25" r="14" fill="#fed7aa"/>
+          <path d="M26 24 C26 12, 54 12, 54 24 C50 18, 34 18, 26 24 Z" fill="#1e293b"/>
+          <g id="kidFace">
+            <circle cx="35" cy="26" r="2" fill="#0f172a"/>
+            <circle cx="45" cy="26" r="2" fill="#0f172a"/>
+            <path d="M36 32 Q40 35 44 32" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="center"><span class="badge">KUIS KEAMANAN DIGITAL</span></div>
+    <h2>Petualangan Pengetahuan</h2>
+    <p class="intro-text">10 soal pilihan ganda • 3 nyawa</p>
+    <div class="choices">
+      <button type="button" class="start-btn" onclick="bukaSoal(1)">START</button>
+    </div>
+  </div>
+
+  <div id="errLog"></div>
+</div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  if (String(msg).indexOf("ResizeObserver") !== -1) return;
+  var el = document.getElementById("errLog");
+  if (el) {
+    el.style.display = "block";
+    el.textContent = "Error: " + msg + " (baris " + line + ")";
+  }
+};
+
+var QUIZ_SEC = 20;
+var DELAY_SEC = 5;
+var skor = 0;
+var nyawa = 3;
+var sisaWaktu = QUIZ_SEC;
+var qTimer = null;
+var dTimer = null;
+var audioCtx = null;
+
+var daftarSoal = [
+  null,
+  {
+    judul: "Pesan Tautan Asing",
+    teks: "Kamu dapat pesan tautan hadiah dari pengirim tidak dikenal yang meminta login akun. Langkah aman?",
+    opsi: ["A. Cek keaslian pengirim dan jangan asal login", "B. Langsung login agar hadiah cepat diklaim", "C. Sebarkan tautan ke banyak kontak", "D. Balas pesan dengan data pribadi"],
+    benar: 0,
+    bahas: "Memeriksa sumber pesan mencegah phishing."
+  },
+  {
+    judul: "Keamanan Akun",
+    pakaiTimer: true,
+    teks: "Fitur yang menambah lapisan keamanan saat login meski kata sandi sudah diketahui?",
+    opsi: ["A. Kata sandi yang sama di semua situs", "B. Mengaktifkan verifikasi dua langkah (2FA)", "C. Mencatat kata sandi di tempat umum", "D. Memakai urutan angka berurutan"],
+    benar: 1,
+    bahas: "2FA meminta konfirmasi tambahan selain kata sandi."
+  },
+  {
+    judul: "Lalu Lintas Website",
+    teks: "Website mengalami banjir permintaan akses serentak dari banyak IP hingga melambat. Istilahnya?",
+    opsi: ["A. Kompresi gambar", "B. Caching browser", "C. Serangan DDoS", "D. Backup rutin"],
+    benar: 2,
+    bahas: "DDoS membanjiri server dengan permintaan berlebih."
+  },
+  {
+    judul: "Keamanan Database",
+    pakaiTimer: true,
+    teks: "Celah keamanan ketika input pengguna disisipkan langsung ke perintah query database disebut?",
+    opsi: ["A. SQL Injection", "B. Defragmentasi disk", "C. Format ulang", "D. Sinkronisasi jam"],
+    benar: 0,
+    bahas: "SQL Injection memanfaatkan input yang tidak divalidasi."
+  },
+  {
+    judul: "Cadangan Data",
+    teks: "Mengapa penting memiliki salinan cadangan data (backup) secara berkala?",
+    opsi: ["A. Agar penyimpanan selalu penuh", "B. Agar data dapat dipulihkan jika terjadi gangguan atau kehilangan", "C. Untuk mengganti sistem operasi", "D. Untuk mempercepat koneksi internet"],
+    benar: 1,
+    bahas: "Backup membantu pemulihan saat data rusak atau hilang."
+  },
+  {
+    judul: "Koneksi Aman di Web",
+    pakaiTimer: true,
+    teks: "Protokol yang mengenkripsi komunikasi data antara browser dan server web adalah?",
+    opsi: ["A. HTTP", "B. HTTPS", "C. HTML", "D. CSS"],
+    benar: 1,
+    bahas: "HTTPS mengenkripsi komunikasi data di web."
+  },
+  {
+    judul: "Hak Akses Pengguna",
+    teks: "Prinsip pemberian hak akses secukupnya sesuai kebutuhan tugas masing-masing disebut?",
+    opsi: ["A. Hak akses penuh untuk semua orang", "B. Tanpa pembatasan izin", "C. Least Privilege (Hak Akses Minimal)", "D. Akun bersama tanpa identitas"],
+    benar: 2,
+    bahas: "Hak akses seperlunya membatasi dampak kesalahan."
+  },
+  {
+    judul: "Skrip di Halaman Web",
+    pakaiTimer: true,
+    teks: "Penyisipan skrip berbahaya ke halaman web yang dijalankan di browser pengguna lain disebut?",
+    opsi: ["A. Defragmentasi", "B. Kompilasi", "C. Virtualisasi", "D. Cross-Site Scripting (XSS)"],
+    benar: 3,
+    bahas: "XSS menyisipkan skrip yang dieksekusi browser."
+  },
+  {
+    judul: "Perlindungan Kata Sandi",
+    teks: "Mengapa kata sandi di database tidak boleh disimpan sebagai teks biasa (plain text)?",
+    opsi: ["A. Karena teks biasa memakan banyak ruang", "B. Agar tidak mudah terbaca jika data bocor", "C. Karena browser menolak teks biasa", "D. Agar login menjadi lambat"],
+    benar: 1,
+    bahas: "Kata sandi sebaiknya di-hash agar aman jika bocor."
+  },
+  {
+    judul: "Pembaruan Perangkat Lunak",
+    pakaiTimer: true,
+    teks: "Langkah penting untuk menutup celah keamanan baru pada aplikasi atau sistem adalah?",
+    opsi: ["A. Melakukan update / patch secara rutin", "B. Mengabaikan notifikasi pembaruan", "C. Menghapus seluruh data pengguna", "D. Mematikan layar monitor"],
+    benar: 0,
+    bahas: "Update rutin menambal celah keamanan."
+  }
+];
+
+function setMood(mood) {
+  var box = document.getElementById("kidBox");
+  var face = document.getElementById("kidFace");
+  if (!box || !face) return;
+  box.className = "kid-" + mood;
+  if (mood === "happy") {
+    face.innerHTML = '<path d="M32 25 Q35 22 38 25" stroke="#0f172a" stroke-width="2" fill="none"/><path d="M42 25 Q45 22 48 25" stroke="#0f172a" stroke-width="2" fill="none"/><path d="M35 31 Q40 37 45 31 Z" fill="#ef4444"/>';
+  } else if (mood === "sad") {
+    face.innerHTML = '<line x1="33" y1="24" x2="37" y2="27" stroke="#0f172a" stroke-width="2"/><line x1="37" y1="24" x2="33" y2="27" stroke="#0f172a" stroke-width="2"/><line x1="43" y1="24" x2="47" y2="27" stroke="#0f172a" stroke-width="2"/><line x1="47" y1="24" x2="43" y2="27" stroke="#0f172a" stroke-width="2"/><path d="M36 34 Q40 30 44 34" stroke="#0f172a" stroke-width="2" fill="none"/>';
+  } else {
+    face.innerHTML = '<circle cx="35" cy="26" r="2" fill="#0f172a"/><circle cx="45" cy="26" r="2" fill="#0f172a"/><path d="M36 32 Q40 35 44 32" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  }
+}
+
+function bunyi(jenis) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (jenis === "klik") {
+      osc.frequency.setValueAtTime(520, t);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc.start(t); osc.stop(t + 0.08);
+    } else if (jenis === "benar") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(587, t);
+      osc.frequency.setValueAtTime(880, t + 0.09);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.start(t); osc.stop(t + 0.24);
+    } else if (jenis === "salah") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(230, t);
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.start(t); osc.stop(t + 0.22);
+    }
+  } catch (e) {}
+}
+
+function stopTimers() {
+  if (qTimer) { clearInterval(qTimer); qTimer = null; }
+  if (dTimer) { clearInterval(dTimer); dTimer = null; }
+}
+
+function updateBar(pakaiTimer, sedangHasil) {
+  document.getElementById("topBar").style.display = "flex";
+  document.getElementById("nyawaTxt").textContent = "Nyawa: " + Math.max(0, nyawa);
+  document.getElementById("skorTxt").textContent = "Skor: " + skor;
+  var tEl = document.getElementById("waktuTxt");
+  if (!pakaiTimer || sedangHasil) tEl.style.display = "none";
+}
+
+function mulaiTimer(nomor) {
+  sisaWaktu = QUIZ_SEC;
+  var tEl = document.getElementById("waktuTxt");
+  tEl.style.display = "inline-block";
+  tEl.className = "timer";
+  tEl.textContent = "Waktu: " + sisaWaktu + "d";
+
+  qTimer = setInterval(function() {
+    sisaWaktu -= 1;
+    tEl.textContent = "Waktu: " + Math.max(0, sisaWaktu) + "d";
+    if (sisaWaktu <= 5) tEl.className = "timer low";
+    if (sisaWaktu <= 0) {
+      stopTimers();
+      nyawa -= 1;
+      bunyi("salah");
+      tampilHasil(nomor, false, "Waktu habis! (-1 nyawa).");
+    }
+  }, 1000);
+}
+
+function bukaSoal(nomor) {
+  stopTimers();
+  bunyi("klik");
+  if (nomor === 1) { skor = 0; nyawa = 3; }
+  if (nyawa <= 0 || nomor > 10) { tampilAkhir(); return; }
+
+  var s = daftarSoal[nomor];
+  setMood("idle");
+  updateBar(!!s.pakaiTimer, false);
+  if (s.pakaiTimer) mulaiTimer(nomor);
+
+  var btns = "";
+  for (var i = 0; i < s.opsi.length; i++) {
+    btns += '<button type="button" onclick="jawab(' + nomor + ", " + i + ')">' + s.opsi[i] + "</button>";
+  }
+
+  document.getElementById("app").innerHTML =
+    '<div class="center"><span class="badge">SOAL ' + nomor + " / 10</span></div>" +
+    "<h2>" + s.judul + "</h2>" +
+    '<div class="story">' + s.teks + "</div>" +
+    '<div class="choices">' + btns + "</div>";
+}
+
+function jawab(nomor, idx) {
+  stopTimers();
+  var s = daftarSoal[nomor];
+  var benar = idx === s.benar;
+  if (benar) {
+    skor += 10;
+    bunyi("benar");
+  } else {
+    nyawa -= 1;
+    bunyi("salah");
+  }
+  tampilHasil(nomor, benar, s.bahas);
+}
+
+function tampilHasil(nomor, benar, info) {
+  stopTimers();
+  updateBar(false, true);
+  setMood(benar ? "happy" : "sad");
+
+  var s = daftarSoal[nomor];
+  var nextNo = nomor + 1;
+  var tunggu = DELAY_SEC;
+  var extra = benar ? "" : "<br><b>Jawaban benar:</b> " + s.opsi[s.benar];
+
+  document.getElementById("app").innerHTML =
+    '<div class="center"><span class="badge">' + (benar ? "BENAR" : "SALAH") + "</span></div>" +
+    "<h2>" + (benar ? "Tepat Sekali!" : "Kurang Tepat!") + "</h2>" +
+    '<div class="' + (benar ? "ok" : "bad") + '">' + info + extra + "</div>" +
+    '<div class="story" style="text-align:center;" id="tungguTxt">Lanjut dalam ' + tunggu + " detik...</div>" +
+    '<div class="choices"><button type="button" class="start-btn" onclick="bukaSoal(' + nextNo + ')">Lanjut</button></div>';
+
+  dTimer = setInterval(function() {
+    tunggu -= 1;
+    var el = document.getElementById("tungguTxt");
+    if (el) el.textContent = "Lanjut dalam " + Math.max(0, tunggu) + " detik...";
+    if (tunggu <= 0) bukaSoal(nextNo);
+  }, 1000);
+}
+
+function tampilAkhir() {
+  stopTimers();
+  document.getElementById("topBar").style.display = "none";
+  var menang = nyawa > 0 && skor >= 70;
+  setMood(menang ? "happy" : "sad");
+  bunyi(menang ? "benar" : "salah");
+
+  document.getElementById("app").innerHTML =
+    '<div class="center"><span class="badge">' + (menang ? "SELESAI" : "GAME OVER") + "</span></div>" +
+    "<h2>" + (menang ? "Misi Berhasil!" : "Coba Lagi!") + "</h2>" +
+    '<div class="story">Skor akhir: <b>' + skor + " / 100</b> | Sisa nyawa: <b>" + Math.max(0, nyawa) + "</b></div>" +
+    "<ul>" +
+      "<li>Cek keaslian tautan dan aktifkan 2FA.</li>" +
+      "<li>Kenali risiko DDoS, SQL Injection, dan XSS.</li>" +
+      "<li>Gunakan HTTPS, hak akses minimal, backup, dan update rutin.</li>" +
+    "</ul>" +
+    '<div class="choices"><button type="button" class="start-btn" onclick="bukaSoal(1)">Main Lagi</button></div>';
+}
+</script>
+</body>
+</html>
